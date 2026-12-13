@@ -7,6 +7,7 @@ use App\Events\CycleCompleted;
 use App\Events\CycleStarted;
 use App\Models\Machine;
 use App\Models\Reservation;
+use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
 use Carbon\Carbon;
@@ -24,6 +25,10 @@ class BookingService
 
     public function createBookings(User $user, Machine $machine, array $starts, ?int $durationMinutes = null): array
     {
+        if (Setting::bookingsClosed()) {
+            throw new InvalidArgumentException('Les réservations sont temporairement arrêtées par l\'administration.');
+        }
+
         return DB::transaction(function () use ($user, $machine, $starts, $durationMinutes) {
             // All writers take user then machine locks in this order. SQLite serializes writers;
             // MySQL/Postgres acquire row locks, including availability/quota rechecks below.

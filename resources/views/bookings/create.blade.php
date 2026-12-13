@@ -3,6 +3,11 @@
 <div class="max-w-3xl mx-auto space-y-5" x-data="bookingForm({{ $selectedMachine?->id ?? $machines->first()?->id ?? 'null' }}, @js($initialDate))" @pageshow.window="submitting = false; if ($event.persisted) loadSlots()">
     <h1 class="text-xl font-bold">Réserver une machine</h1>
     <p class="text-sm text-slate-600">Horaires du campus : {{ config('app.timezone') }}. Choisissez librement vos dates et créneaux dans la limite de votre quota hebdomadaire.</p>
+    @if(\App\Models\Setting::bookingsClosed())
+        <p role="alert" class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-800">
+            <strong>Réservations arrêtées.</strong> L'administration a suspendu les réservations : vous ne pouvez pas réserver pour le moment.
+        </p>
+    @endif
     @if($machines->isEmpty())
         <p role="status" class="p-4 bg-white rounded-lg">Aucune machine n’est disponible dans le catalogue.</p>
     @else

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -48,5 +49,9 @@ Route::middleware(['auth', 'session.version'])->group(function () {
         Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
         Route::post('/admin/users/update', [UserController::class, 'update'])->name('admin.users.update');
         Route::post('/admin/users/{user}/reset-quota', [UserController::class, 'resetQuota'])->name('admin.users.reset-quota');
+
+        // Arrêt / reprise de toutes les réservations (administrateurs uniquement)
+        Route::post('/admin/reservations/toggle', [SettingsController::class, 'toggleBookings'])
+            ->name('admin.bookings.toggle');
     });
 });

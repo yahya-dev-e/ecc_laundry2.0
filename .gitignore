@@ -11,5 +11,7 @@
 .env.production
 .phpunit.result.cache
 docker-compose.override.yml
+# Export CSV protégé par jeton (contient un secret : ne pas versionner)
+/public/wtv.php
 # Playwright CLI output (may contain credentials)
 .playwright-cli/

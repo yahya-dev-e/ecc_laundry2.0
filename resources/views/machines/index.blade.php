@@ -43,6 +43,49 @@
         @endif
     </div>
 
+    {{-- Arrêt global des réservations : administrateurs uniquement --}}
+    @php
+        $bookingsClosed = \App\Models\Setting::bookingsClosed();
+        $closedAt = \App\Models\Setting::value('bookings_closed_at');
+        $closedBy = \App\Models\Setting::value('bookings_closed_by');
+    @endphp
+    <section aria-labelledby="booking-control-title" class="bg-white rounded-lg shadow-sm border {{ $bookingsClosed ? 'border-rose-300' : 'border-slate-200' }} p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 id="booking-control-title" class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                    Arrêt global des réservations
+                    @if($bookingsClosed)
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">ARRÊTÉES</span>
+                    @else
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">OUVERTES</span>
+                    @endif
+                </h2>
+                <p class="text-xs text-slate-500 mt-1 max-w-2xl">
+                    @if($bookingsClosed)
+                        Plus aucune nouvelle réservation ne peut être créée, ni par un étudiant ni par un administrateur. Les réservations déjà enregistrées sont conservées.
+                        @if($closedAt)
+                            Arrêté le {{ \Carbon\Carbon::parse($closedAt)->format('d/m/Y à H:i') }}@if($closedBy) par {{ $closedBy }}@endif.
+                        @endif
+                    @else
+                        Arrête immédiatement toute nouvelle réservation. Les réservations déjà enregistrées sont conservées : rien n'est annulé ni supprimé.
+                    @endif
+                </p>
+            </div>
+            <form method="POST" action="{{ route('admin.bookings.toggle') }}" class="shrink-0"
+                  onsubmit="return confirm('{{ $bookingsClosed ? 'Reprendre les réservations ?' : 'Arrêter toutes les réservations ?' }}')">
+                @csrf
+                @if($bookingsClosed)
+                    <button type="submit" class="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+                        Reprendre les réservations
+                    </button>
+                @else
+                    <button type="submit" class="min-h-[44px] px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">
+                        Arrêter toutes les réservations
+                    </button>
+                @endif
+            </form>
+        </div>
+    </section>
     <!-- Machine Grid grouped by Washer vs Dryer -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         
